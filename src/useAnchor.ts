@@ -1,8 +1,10 @@
 import { addPropsToChildren } from "@zuzjs/core/react";
-import { ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import useDelayed from "./useDelayed";
+import { ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+const emptySubscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 type AnchorPlacement = "top" | "bottom" | "left" | "right";
 
@@ -146,7 +148,7 @@ const useAnchor = (
 ) => {
 
     const [ hovered, setHovered ] = useState(false)
-    const mounted = useDelayed()
+    const mounted = useSyncExternalStore(emptySubscribe, getClientSnapshot, getServerSnapshot);
     const anchorId = useId().replace(/:/g, ""); 
     const _anchorName = `--anchor-${anchorId}`;
     const canUseDocument = mounted && typeof document !== "undefined";
